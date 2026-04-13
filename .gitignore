@@ -1,0 +1,23 @@
+# Environment
+.env
+*.env.local
+
+# Secrets
+*.pem
+*.key
+*.crt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Uploads (Listmonk media)
+uploads/
+
+# Backups
+*.sql
+backups/

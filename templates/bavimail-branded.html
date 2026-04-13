@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ .Campaign.Subject }}</title>
+  <!--[if mso]>
+  <style>table,td{font-family:Arial,sans-serif!important}</style>
+  <![endif]-->
+  <style>
+    body { margin: 0; padding: 0; background-color: #f4f4f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    a { color: #1a1a1a; }
+    @media only screen and (max-width: 600px) {
+      .container { width: 100% !important; }
+      .content { padding: 20px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f4;">
+  <!-- Preheader (hidden preview text) -->
+  <div style="display:none;font-size:1px;color:#f4f4f4;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+    {{ .Campaign.Subject }}
+  </div>
+
+  <!-- Outer wrapper -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f4;">
+    <tr>
+      <td align="center" style="padding:24px 16px;">
+
+        <!-- Container -->
+        <table role="presentation" class="container" width="580" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="padding:32px 32px 16px;border-bottom:1px solid #eee;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <h1 style="margin:0;font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.3px;">Adam Badar</h1>
+                    <p style="margin:4px 0 0;font-size:13px;color:#888;">Building in public with AI</p>
+                  </td>
+                  <td align="right" valign="top">
+                    <a href="{{ MessageURL . }}" style="font-size:12px;color:#888;text-decoration:none;">View in browser</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Content -->
+          <tr>
+            <td class="content" style="padding:32px;">
+              {{ template "content" . }}
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:24px 32px;background-color:#fafafa;border-top:1px solid #eee;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="font-size:12px;color:#888;line-height:1.6;">
+                    <p style="margin:0;">You're receiving this because you signed up at <a href="https://adambadar.com" style="color:#1a1a1a;">adambadar.com</a>.</p>
+                    <p style="margin:8px 0 0;">
+                      <a href="{{ ManageURL . }}" style="color:#888;">Manage preferences</a> &middot;
+                      <a href="{{ UnsubscribeURL . }}" style="color:#888;">Unsubscribe</a>
+                    </p>
+                    <p style="margin:8px 0 0;color:#bbb;">
+                      Sent via <a href="https://bavimail.com" style="color:#bbb;">BaviMail</a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Container -->
+
+      </td>
+    </tr>
+  </table>
+  <!-- /Outer wrapper -->
+
+  {{ TrackView . }}
+</body>
+</html>
