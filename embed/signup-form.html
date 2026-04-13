@@ -1,0 +1,91 @@
+<!--
+  Newsletter Signup Form — Adam Badar
+  Embed this on any site. Requires CORS to be configured in Listmonk for the hosting domain.
+  Listmonk endpoint: https://newsletter.adambadar.com/api/public/subscription
+
+  IMPORTANT: Update the list UUID below after creating the list in Listmonk.
+  Get the UUID from: https://newsletter.adambadar.com/admin/lists (click the list)
+-->
+<div id="newsletter-signup" style="max-width:400px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <form id="newsletter-form" onsubmit="return handleNewsletterSignup(event)">
+    <div style="margin-bottom:12px;">
+      <label for="newsletter-email" style="display:block;font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:6px;">
+        Get weekly insights on building with AI
+      </label>
+      <div style="display:flex;gap:8px;">
+        <input
+          type="email"
+          id="newsletter-email"
+          name="email"
+          placeholder="your@email.com"
+          required
+          style="flex:1;padding:10px 14px;border:1px solid #ddd;border-radius:6px;font-size:14px;outline:none;transition:border-color 0.2s;"
+          onfocus="this.style.borderColor='#1a1a1a'"
+          onblur="this.style.borderColor='#ddd'"
+        >
+        <button
+          type="submit"
+          id="newsletter-submit"
+          style="padding:10px 20px;background:#1a1a1a;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity 0.2s;"
+          onmouseover="this.style.opacity='0.85'"
+          onmouseout="this.style.opacity='1'"
+        >
+          Subscribe
+        </button>
+      </div>
+    </div>
+    <div id="newsletter-message" style="font-size:13px;margin-top:8px;display:none;"></div>
+    <p style="font-size:11px;color:#999;margin:8px 0 0;">No spam. Unsubscribe anytime.</p>
+  </form>
+</div>
+
+<script>
+// CONFIGURE: Replace with your actual list UUID from Listmonk admin
+const LISTMONK_API = 'https://newsletter.adambadar.com/api/public/subscription';
+const LIST_UUID = '800ad352-4717-4582-91b5-a92dc6a477b1';
+
+async function handleNewsletterSignup(e) {
+  e.preventDefault();
+  const email = document.getElementById('newsletter-email').value.trim();
+  const btn = document.getElementById('newsletter-submit');
+  const msg = document.getElementById('newsletter-message');
+
+  if (!email) return false;
+
+  btn.disabled = true;
+  btn.textContent = 'Subscribing...';
+  msg.style.display = 'none';
+
+  try {
+    const res = await fetch(LISTMONK_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email,
+        name: '',
+        list_uuids: [LIST_UUID]
+      })
+    });
+
+    if (res.ok) {
+      msg.style.color = '#16a34a';
+      msg.textContent = 'Check your inbox to confirm your subscription.';
+      msg.style.display = 'block';
+      document.getElementById('newsletter-email').value = '';
+    } else {
+      const data = await res.json().catch(() => ({}));
+      msg.style.color = '#dc2626';
+      msg.textContent = data.message || 'Something went wrong. Please try again.';
+      msg.style.display = 'block';
+    }
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Could not connect. Please try again later.';
+    msg.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Subscribe';
+  return false;
+}
+</script>
