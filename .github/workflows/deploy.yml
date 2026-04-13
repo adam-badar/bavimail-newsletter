@@ -1,0 +1,65 @@
+name: Deploy Listmonk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AZURE_RESOURCE_GROUP: rg-Bavlio
+  CONTAINER_APP_NAME: listmonk-newsletter
+  IMAGE: listmonk/listmonk:v6.1.0
+  NEWSLETTER_DOMAIN: newsletter.adambadar.com
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Pre-deploy database backup
+        run: |
+          PGPASSWORD="${{ secrets.LISTMONK_DB_PASSWORD }}" pg_dump \
+            -h "${{ secrets.DB_HOST }}" \
+            -p 5432 \
+            -U listmonk \
+            -d listmonk \
+            --no-owner \
+            --no-privileges \
+            -f listmonk-backup.sql \
+            "sslmode=require" || echo "Backup failed or DB not yet initialized — continuing"
+
+      - name: Upload backup artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.sha }}
+          path: listmonk-backup.sql
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Deploy to Azure Container Apps
+        run: |
+          az containerapp update \
+            --name ${{ env.CONTAINER_APP_NAME }} \
+            --resource-group ${{ env.AZURE_RESOURCE_GROUP }} \
+            --image ${{ env.IMAGE }}
+
+      - name: Wait for container readiness
+        run: sleep 30
+
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run smoke test
+        env:
+          NEWSLETTER_DOMAIN: ${{ env.NEWSLETTER_DOMAIN }}
+        run: ./scripts/smoke-test.sh "${{ env.NEWSLETTER_DOMAIN }}"

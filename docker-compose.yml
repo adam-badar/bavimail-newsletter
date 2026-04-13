@@ -1,0 +1,53 @@
+# Local development: Listmonk + PostgreSQL
+# Usage: docker compose up -d
+# Admin UI: http://localhost:9000/admin/
+
+services:
+  app:
+    image: listmonk/listmonk:v6.1.0
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "./listmonk --install --idempotent --yes --config ''
+      && ./listmonk --upgrade --yes --config ''
+      && ./listmonk --config ''"
+    environment:
+      LISTMONK_app__address: "0.0.0.0:9000"
+      LISTMONK_db__host: db
+      LISTMONK_db__port: "5432"
+      LISTMONK_db__user: listmonk
+      LISTMONK_db__password: listmonk_dev
+      LISTMONK_db__database: listmonk
+      LISTMONK_db__ssl_mode: disable
+      LISTMONK_db__max_open: "25"
+      LISTMONK_db__max_idle: "25"
+      LISTMONK_db__max_lifetime: "300s"
+      LISTMONK_ADMIN_USER: admin
+      LISTMONK_ADMIN_PASSWORD: admin
+      TZ: America/New_York
+    volumes:
+      - ./uploads:/listmonk/uploads:rw
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: listmonk
+      POSTGRES_USER: listmonk
+      POSTGRES_PASSWORD: listmonk_dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U listmonk"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    volumes:
+      - listmonk-data:/var/lib/postgresql/data
+
+volumes:
+  listmonk-data:
