@@ -13,7 +13,7 @@ env:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, bavlio-deploy]
     steps:
       - uses: actions/checkout@v4
 
@@ -55,7 +55,7 @@ jobs:
 
   smoke-test:
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, bavlio-deploy]
     steps:
       - uses: actions/checkout@v4
 
